@@ -41,12 +41,12 @@
   <a class="project" href="./cupbokki/">
     <div class="visual">
       <img alt="" src="./cupbokki/previews/pathtracing.png">
-      <img alt="" src="./cupbokki/previews/play.png">
+      <img alt="" src="./cupbokki/previews/fluid-2d.png">
       <img alt="" src="./cupbokki/previews/cloth-3d.png">
     </div>
     <div class="info">
       <h2 class="name"><img src="./cupbokki/paper-cup.svg" alt=""><span>CUPBOKKI</span></h2>
-      <p>Compile bokki script or WAT to WebAssembly with one executable. Explore interactive simulations, rendering and a small game.</p>
+      <p>Compile bokki script or WAT to WebAssembly with one executable. Explore interactive simulations, rendering and image processing.</p>
       <span class="open">Browse examples →</span>
     </div>
   </a>
@@ -55,9 +55,9 @@
   const picker = document.querySelector('select');
   const copy = {
     en:['Projects',document.querySelector('p').textContent,'Browse examples','Language'],
-    ko:['프로젝트','실행 파일 하나로 bokki 스크립트와 WAT를 WebAssembly로 컴파일합니다. 시뮬레이션과 렌더링 예제, 미니 게임을 웹에서 실행해 보세요.','예제 모음 보기','언어'],
-    ja:['プロジェクト','実行ファイルひとつで bokki スクリプトや WAT を WebAssembly にコンパイル。シミュレーションや描画のサンプル、ミニゲームをブラウザーで試せます。','サンプルを見る','言語'],
-    'zh-CN':['项目','用单个可执行文件将 bokki 脚本或 WAT 编译为 WebAssembly。在浏览器中体验模拟、渲染示例和小游戏。','浏览示例','语言']
+    ko:['프로젝트','실행 파일 하나로 bokki 스크립트와 WAT를 WebAssembly로 컴파일합니다. 시뮬레이션, 렌더링, 이미지 처리 예제를 웹에서 실행해 보세요.','예제 모음 보기','언어'],
+    ja:['プロジェクト','実行ファイルひとつで bokki スクリプトや WAT を WebAssembly にコンパイル。シミュレーションや描画、画像処理のサンプルをブラウザーで試せます。','サンプルを見る','言語'],
+    'zh-CN':['项目','用单个可执行文件将 bokki 脚本或 WAT 编译为 WebAssembly。在浏览器中体验模拟、渲染和图像处理示例。','浏览示例','语言']
   };
   const url = new URL(location.href);
   const base = (url.searchParams.get('lang') || navigator.language).toLowerCase().split('-')[0];
