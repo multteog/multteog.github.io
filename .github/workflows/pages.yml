@@ -2,31 +2,57 @@ name: Publish projects
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild the site even if CUPBOKKI is unchanged
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  select:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.site.outputs.commit }}
+      sha: ${{ steps.cup.outputs.sha }}
+      publish: ${{ steps.cup.outputs.publish }}
+      update: ${{ steps.cup.outputs.update }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - id: site
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: node --test cupbokki/sync.test.mjs
+      - name: Select verified CUPBOKKI revision
+        id: cup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBUILD: ${{ github.event_name == 'push' || inputs.rebuild == true }}
+        run: node cupbokki/sync.mjs
   build:
+    needs: select
+    if: needs.select.outputs.publish == 'true'
     runs-on: ubuntu-latest
     env:
       CGO_ENABLED: '0'
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.select.outputs.site }}
           persist-credentials: false
-      - name: Read CUPBOKKI revision
-        id: cup
-        run: |
-          sha=$(cat cupbokki/revision)
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           repository: multteog/cupbokki
-          ref: ${{ steps.cup.outputs.sha }}
+          ref: ${{ needs.select.outputs.sha }}
           path: source
           persist-credentials: false
       - uses: actions/setup-go@v7
@@ -47,6 +73,7 @@ jobs:
           mkdir _site
           cp index.html _site/
           mv source/_site _site/cupbokki
+          git -C source rev-parse HEAD > cupbokki/revision
           node check.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -63,3 +90,24 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+  record:
+    needs: [select, deploy]
+    if: success() && needs.select.outputs.update == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.select.outputs.site }}
+      - name: Record only the successfully deployed revision
+        env:
+          REVISION: ${{ needs.select.outputs.sha }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          echo "$REVISION" > cupbokki/revision
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- cupbokki/revision
+          git commit -m "Publish CUPBOKKI $REVISION"
+          git push origin HEAD:main
