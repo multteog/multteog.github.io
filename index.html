@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · multteog</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:auto;max-width:1120px;padding:0 clamp(20px,5vw,60px) 70px;background:#fff;color:#111;font:16px/1.6 system-ui,sans-serif}
+  a,select {font:inherit;color:inherit;background:none;text-decoration:none;border:0;cursor:pointer;padding:0}
+  header,nav,.name,.project {display:flex;align-items:center;gap:22px}
+  header {justify-content:space-between;padding:25px 0;border-bottom:1px solid #e6e6e6;font-size:14px;font-weight:600}
+  header strong {font-size:20px;letter-spacing:-.05em}
+  h1 {margin:clamp(45px,8vw,88px) 0 42px;font-size:clamp(44px,7vw,76px);line-height:1.15;letter-spacing:-.06em}
+  h1 span,nav a,select,.name span,.open {background:linear-gradient(-2deg,transparent 7%,#fff36b 8% 88%,transparent 89%) no-repeat left 87% / 0 .7em;transition:background-size .17s}
+  h1 span {background-size:100% .42em}
+  :focus-visible {outline:2px solid;outline-offset:5px}
+  nav a:hover,select:hover,.project:is(:hover,:focus-visible) .name span,.project:is(:hover,:focus-visible) .open {background-size:100% .7em}
+  .project {gap:clamp(24px,5vw,60px);padding:0 0 45px;margin-bottom:45px;border-bottom:1px solid #e6e6e6}
+  .visual {display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;width:50%;aspect-ratio:1.6;border-radius:5px;overflow:hidden}
+  .visual img {width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
+  .visual img:first-child {grid-row:span 2}
+  .info {flex:1;min-width:0}
+  .name {gap:12px;font-size:clamp(23px,3vw,34px);letter-spacing:-.045em;margin:0;line-height:1.25}
+  .name img {width:1.32em}
+  p {max-width:44ch;color:#494949;word-break:keep-all;overflow-wrap:anywhere;margin:16px 0 24px}
+  .open {font-size:15px;font-weight:600}
+  @media(max-width:700px){.project{align-items:stretch;flex-direction:column}.visual{width:100%}nav{gap:10px}header{gap:8px}h1{margin-bottom:28px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <strong>multteog</strong>
+  <nav><a href="https://github.com/multteog">GitHub ↗</a>
+    <select aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option></select>
+  </nav>
+</header>
+<main>
+  <h1><span>Projects</span></h1>
+  <a class="project" href="./cupbokki/">
+    <div class="visual">
+      <img alt="" src="./cupbokki/previews/pathtracing.png">
+      <img alt="" src="./cupbokki/previews/play.png">
+      <img alt="" src="./cupbokki/previews/cloth-3d.png">
+    </div>
+    <div class="info">
+      <h2 class="name"><img src="./cupbokki/paper-cup.svg" alt=""><span>CUPBOKKI</span></h2>
+      <p>Compile bokki script or WAT to WebAssembly with one executable. Explore interactive simulations, rendering and a small game.</p>
+      <span class="open">Browse examples →</span>
+    </div>
+  </a>
+</main>
+<script type="module">
+  const picker = document.querySelector('select');
+  const copy = {
+    en:['Projects',document.querySelector('p').textContent,'Browse examples','Language'],
+    ko:['프로젝트','실행 파일 하나로 bokki 스크립트와 WAT를 WebAssembly로 컴파일합니다. 시뮬레이션과 렌더링 예제, 미니 게임을 웹에서 실행해 보세요.','예제 모음 보기','언어'],
+    ja:['プロジェクト','実行ファイルひとつで bokki スクリプトや WAT を WebAssembly にコンパイル。シミュレーションや描画のサンプル、ミニゲームをブラウザーで試せます。','サンプルを見る','言語'],
+    'zh-CN':['项目','用单个可执行文件将 bokki 脚本或 WAT 编译为 WebAssembly。在浏览器中体验模拟、渲染示例和小游戏。','浏览示例','语言']
+  };
+  const url = new URL(location.href);
+  const base = (url.searchParams.get('lang') || navigator.language).toLowerCase().split('-')[0];
+  const lang = base === 'zh' ? 'zh-CN' : Object.hasOwn(copy,base) ? base : 'en';
+  const [heading,description,action,label] = copy[lang];
+  document.documentElement.lang = picker.value = lang;
+  picker.setAttribute('aria-label',label);
+  document.title = heading + ' · multteog';
+  document.querySelector('h1 span').textContent = heading;
+  const cup = document.querySelector('a[href="./cupbokki/"]');
+  cup.href += '?lang=' + lang;
+  cup.querySelector('p').textContent = description;
+  cup.querySelector('.open').textContent = action + ' →';
+  picker.onchange = () => { url.searchParams.set('lang',picker.value); location.assign(url); };
+</script>
+</body>
+</html>
