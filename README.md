@@ -10,11 +10,11 @@ This repository owns the project index and deploys a single GitHub Pages site. E
 
 ## Automatic updates
 
-The [publisher](.github/workflows/pages.yml) checks [CUPBOKKI CI](https://github.com/multteog/cupbokki/actions/workflows/verify.yml) every ten minutes. GitHub may delay scheduled runs. Only a successful push run for the current `main` commit qualifies. A pull request, tag, separate macOS run or older commit cannot advance the site.
+A successful [CUPBOKKI main build](https://github.com/multteog/cupbokki/actions/workflows/verify.yml) triggers a [deployment request](https://github.com/multteog/cupbokki/actions/workflows/publish-gallery.yml). It uses a dedicated deploy key to push a commit named `Request CUPBOKKI <sha>` with the source revision and CI run in `cupbokki/request`. There is no scheduled check.
 
-The build checks preview images and Wasm hashes before publishing. After deployment a separate job records the published commit in `cupbokki/revision`. Leave this file to the workflow. A failed build keeps the previous deployment and the next check retries. Only this repository's built-in token is used.
+The [publisher](.github/workflows/pages.yml) verifies the requested SHA against the current source `main` and its latest successful push result. It rejects stale requests, checks the preview images and Wasm hashes, and deploys the site. Only after deployment does a separate job update `cupbokki/revision`. Both files are maintained automatically.
 
-A push to this site can publish other project changes while CUPBOKKI CI is pending. In that case it uses the last published CUPBOKKI revision. To check immediately, run **Publish projects** on `main`. Select **Rebuild** to republish an unchanged site.
+A failed build leaves the previous deployment in place. Rerun the failed job to retry. For manual recovery, run **Publish projects** on `main`. Select **Rebuild** to republish an unchanged site. Changes to other projects can still deploy while CUPBOKKI checks are pending.
 
 ## Adding projects
 

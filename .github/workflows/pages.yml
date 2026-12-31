@@ -2,8 +2,6 @@ name: Publish projects
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
     inputs:
       rebuild:
@@ -30,13 +28,20 @@ jobs:
           ref: main
           persist-credentials: false
       - id: site
-        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          REQUEST: ${{ github.event.head_commit.message }}
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ "$REQUEST" =~ ^Request[[:space:]]CUPBOKKI[[:space:]]([0-9a-f]{40})$ ]]; then
+            echo "requested=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          fi
       - run: node --test cupbokki/sync.test.mjs
       - name: Select verified CUPBOKKI revision
         id: cup
         env:
           GH_TOKEN: ${{ github.token }}
-          REBUILD: ${{ github.event_name == 'push' || inputs.rebuild == true }}
+          REQUESTED: ${{ steps.site.outputs.requested }}
+          REBUILD: ${{ (github.event_name == 'push' && !steps.site.outputs.requested) || inputs.rebuild == true }}
         run: node cupbokki/sync.mjs
   build:
     needs: select

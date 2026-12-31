@@ -16,10 +16,11 @@ export function verified(run, sha) {
     run.head_sha === sha && run.status === 'completed' && run.conclusion === 'success';
 }
 
-export function plan(published, head, run, rebuild) {
+export function plan(published, head, run, rebuild, requested = head) {
   assert.match(published, revision);
   assert.match(head, revision);
-  const update = head !== published && verified(run, head);
+  assert.match(requested, revision);
+  const update = requested === head && head !== published && verified(run, head);
   return {sha: update ? head : published, publish: update || rebuild, update};
 }
 
@@ -35,7 +36,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // Check the newest run for this exact push, including pending or failed reruns.
   const run = head === published ? null : api('actions/workflows/' + workflow +
     '/runs?branch=main&event=push&head_sha=' + head + '&per_page=1').workflow_runs[0];
-  const result = plan(published, head, run, process.env.REBUILD === 'true');
+  const result = plan(published, head, run, process.env.REBUILD === 'true', process.env.REQUESTED || head);
   console.log({published, head, run:run?.html_url, status:run?.conclusion ?? run?.status, ...result});
   if (process.env.GITHUB_OUTPUT) {
     for (const [key, value] of Object.entries(result)) {

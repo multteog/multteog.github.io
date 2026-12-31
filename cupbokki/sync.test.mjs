@@ -30,3 +30,9 @@ test('reject invalid checkout references', () => {
   assert.throws(() => plan('main',head,success,true));
   assert.throws(() => plan(published,'invalid',success,false));
 });
+
+test('a request can publish only the verified revision that triggered it', () => {
+  assert.deepEqual(plan(published,head,success,false,head),{sha:head,publish:true,update:true});
+  assert.deepEqual(plan(published,head,success,false,published),{sha:published,publish:false,update:false});
+  assert.throws(() => plan(published,head,success,false,'main'));
+});
